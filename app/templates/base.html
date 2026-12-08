@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="ShopSphere demo storefront">
+    <title>{% block title %}ShopSphere{% endblock %}</title>
+    <link rel="stylesheet" href="/static/styles.css">
+    <script src="/static/cart.js" defer></script>
+</head>
+<body>
+    <header class="site-header">
+        <a class="brand" href="/">ShopSphere</a>
+        <nav>
+            <a href="/">Products</a>
+            <a href="#cart">Cart <span id="cart-count">0</span></a>
+        </nav>
+    </header>
+
+    <main class="page-layout">
+        <section class="main-content">
+            {% block content %}{% endblock %}
+        </section>
+
+        <aside class="cart-panel" id="cart">
+            <h2>Your cart</h2>
+            <p id="cart-empty" class="muted">Your cart is empty.</p>
+            <div id="cart-items"></div>
+
+            <div class="cart-total">
+                <span>Subtotal</span>
+                <strong id="cart-subtotal">EGP 0.00</strong>
+            </div>
+
+            <button id="checkout-button" class="button button-primary" type="button" disabled>
+                Checkout
+            </button>
+            <p id="checkout-message" class="muted small" role="status" aria-live="polite"></p>
+            <p class="muted small">
+                Demo order placement. Prices are confirmed by the server at checkout.
+                No real payment is collected.
+            </p>
+            <button id="clear-cart" class="button button-secondary" type="button">
+                Clear cart
+            </button>
+        </aside>
+    </main>
+
+    <footer class="site-footer">
+        ShopSphere demo storefront · Prices are illustrative and shown in EGP
+    </footer>
+</body>
+</html>

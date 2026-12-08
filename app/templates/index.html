@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}ShopSphere | Products{% endblock %}
+
+{% block content %}
+<section class="intro">
+    <p class="eyebrow">WELCOME TO SHOPSPHERE</p>
+    <h1>Find something useful.</h1>
+    <p class="muted">
+        Browse our demo catalogue. All displayed prices are illustrative EGP prices.
+    </p>
+</section>
+
+{% if products %}
+<div class="product-grid">
+    {% for product in products %}
+    <article class="product-card">
+        <a class="product-image-link" href="/products/{{ product.id }}">
+            {% if product.image_url %}
+            <img
+                class="product-image"
+                src="{{ product.image_url }}"
+                alt="{{ product.name }}"
+                loading="lazy"
+            >
+            {% else %}
+            <div class="image-placeholder">ShopSphere</div>
+            {% endif %}
+        </a>
+
+        <div class="product-card-body">
+            <p class="product-category">{{ product.category }}</p>
+            <h2>
+                <a href="/products/{{ product.id }}">{{ product.name }}</a>
+            </h2>
+            <p class="product-price">EGP {{ product.price_egp }}</p>
+
+            {% if product.stock_quantity > 0 %}
+            <p class="stock-label">{{ product.stock_quantity }} available</p>
+            <button
+                class="button button-primary add-to-cart"
+                type="button"
+                data-id="{{ product.id }}"
+                data-name="{{ product.name }}"
+                data-price="{{ product.price_egp }}"
+                data-image="{{ product.image_url or '' }}"
+            >
+                Add to cart
+            </button>
+            {% else %}
+            <p class="stock-label out-of-stock">Out of stock</p>
+            <button class="button" type="button" disabled>Unavailable</button>
+            {% endif %}
+        </div>
+    </article>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty-catalogue">
+    <h2>No products are available right now.</h2>
+    <p>Please try again later.</p>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,2 +1,9 @@
 # Generated test-run logs
 /artifacts/test-runs/
+
+# Local backups
+/artifacts/backups/
+
+# Python generated files
+__pycache__/
+*.py[cod]

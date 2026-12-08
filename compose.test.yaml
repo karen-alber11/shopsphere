@@ -4,9 +4,18 @@ services:
       context: ./app
     image: shopsphere-api:test
     container_name: shopsphere-api-test
+
+    env_file:
+      - /home/shopsphere-monitor/.config/shopsphere/test.env
+
     environment:
       SHOPSPHERE_VERSION: "0.1.0-test"
       LOG_LEVEL: INFO
+
     ports:
       - "127.0.0.1:18000:8000"
+
+    volumes:
+      - ./tests:/tests:ro
+
     restart: "no"

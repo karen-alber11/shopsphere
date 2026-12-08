@@ -13,6 +13,8 @@ ARTIFACT_DIR="$PROJECT_DIR/artifacts/test-runs"
 TEST_LOG="$ARTIFACT_DIR/tests-$TIMESTAMP.log"
 CONTAINER_LOG="$ARTIFACT_DIR/container-$TIMESTAMP.log"
 
+CONTAINER_WAS_RUNNING=0
+
 mkdir -p "$ARTIFACT_DIR"
 
 echo "=================================================="
@@ -37,9 +39,14 @@ cleanup() {
     sudo docker compose -f "$COMPOSE_FILE" logs --tail 30
 
     echo
-    echo "========== CLEAN UP TEST ENVIRONMENT =========="
+    echo "========== TEST ENVIRONMENT CLEANUP =========="
 
-    sudo docker compose -f "$COMPOSE_FILE" down --remove-orphans
+    if [ "$CONTAINER_WAS_RUNNING" -eq 0 ]; then
+        sudo docker compose -f "$COMPOSE_FILE" down --remove-orphans
+    else
+        echo "The test website was already running before this test run."
+        echo "Leaving the website running."
+    fi
 
     echo
     echo "========== TEST ARTIFACTS =========="
@@ -60,6 +67,16 @@ trap cleanup EXIT
 
 echo "========== VALIDATE COMPOSE CONFIGURATION =========="
 sudo docker compose -f "$COMPOSE_FILE" config -q
+
+echo
+echo "========== CHECK EXISTING TEST WEBSITE =========="
+
+if [ -n "$(sudo docker compose -f "$COMPOSE_FILE" ps --status running -q)" ]; then
+    CONTAINER_WAS_RUNNING=1
+    echo "Test website is already running; it will be preserved."
+else
+    echo "Test website is not running; the runner will start it."
+fi
 
 echo
 echo "========== BUILD AND START ISOLATED TEST API =========="
@@ -89,9 +106,11 @@ fi
 echo
 echo "========== RUN API TESTS =========="
 
-SHOPSPHERE_TEST_URL="$TEST_URL" \
-    python3 -m unittest discover \
-        -s tests \
+sudo docker compose -f "$COMPOSE_FILE" exec -T \
+    -e SHOPSPHERE_TEST_URL=http://127.0.0.1:8000 \
+    shopsphere-api-test \
+    python -m unittest discover \
+        -s /tests \
         -p 'test_*.py' \
         -v 2>&1 | tee "$TEST_LOG"
 

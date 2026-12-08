@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block title %}{{ product.name }} | ShopSphere{% endblock %}
+
+{% block content %}
+<p class="breadcrumb"><a href="/">Products</a> / {{ product.name }}</p>
+
+<article class="product-detail">
+    <div class="detail-image-wrap">
+        {% if product.image_url %}
+        <img
+            class="detail-image"
+            src="{{ product.image_url }}"
+            alt="{{ product.name }}"
+        >
+        {% else %}
+        <div class="image-placeholder detail-placeholder">ShopSphere</div>
+        {% endif %}
+    </div>
+
+    <div class="detail-info">
+        <p class="product-category">{{ product.category }}</p>
+        <h1>{{ product.name }}</h1>
+        <p class="detail-price">EGP {{ product.price_egp }}</p>
+
+        <p class="detail-description">
+            {{ product.description or "A useful addition to your everyday essentials." }}
+        </p>
+
+        {% if product.stock_quantity > 0 %}
+        <p class="stock-label">{{ product.stock_quantity }} available</p>
+        <button
+            class="button button-primary add-to-cart"
+            type="button"
+            data-id="{{ product.id }}"
+            data-name="{{ product.name }}"
+            data-price="{{ product.price_egp }}"
+            data-image="{{ product.image_url or '' }}"
+        >
+            Add to cart
+        </button>
+        {% else %}
+        <p class="stock-label out-of-stock">Out of stock</p>
+        {% endif %}
+
+        {% if product.image_source_url %}
+        <p class="image-credit">
+            <a href="{{ product.image_source_url }}" target="_blank" rel="noopener noreferrer">
+                Image source and attribution
+            </a>
+            {% if product.image_attribution %}
+            <span>{{ product.image_attribution }}</span>
+            {% endif %}
+        </p>
+        {% endif %}
+    </div>
+</article>
+{% endblock %}

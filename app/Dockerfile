@@ -9,7 +9,9 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-COPY main.py .
+COPY main.py db.py ./
+COPY templates/ ./templates/
+COPY static/ ./static/
 
 RUN useradd --system --uid 10001 --create-home appuser
 USER 10001
