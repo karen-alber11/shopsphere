@@ -40,8 +40,7 @@ pipeline {
 
         stage('Validate') {
             steps {
-                sh(label: 'Validate source and CI configuration', script: '''
-                    #!/usr/bin/env bash
+                sh(label: 'Validate source and CI configuration', script: '''#!/usr/bin/env bash
                     set -Eeuo pipefail
 
                     mkdir -p "$CI_ARTIFACT_DIR"
@@ -132,8 +131,7 @@ PY
 
         stage('Build ShopSphere CI Image') {
             steps {
-                sh(label: 'Build rootless ShopSphere image', script: '''
-                    #!/usr/bin/env bash
+                sh(label: 'Build rootless ShopSphere image', script: '''#!/usr/bin/env bash
                     set -Eeuo pipefail
 
                     echo "========== BUILD SHOPSPHERE IMAGE =========="
@@ -159,8 +157,7 @@ PY
 
         stage('Start Isolated CI Environment') {
             steps {
-                sh(label: 'Start temporary CI container', script: '''
-                    #!/usr/bin/env bash
+                sh(label: 'Start temporary CI container', script: '''#!/usr/bin/env bash
                     set -Eeuo pipefail
 
                     echo "========== START CI CONTAINER =========="
@@ -203,8 +200,7 @@ PY
 
         stage('Run API and Checkout Tests') {
             steps {
-                sh(label: 'Run complete ShopSphere test suite', script: '''
-                    #!/usr/bin/env bash
+                sh(label: 'Run complete ShopSphere test suite', script: '''#!/usr/bin/env bash
                     set -Eeuo pipefail
 
                     echo "========== RUN SHOPSPHERE AUTOMATED TESTS =========="
@@ -226,8 +222,7 @@ PY
 
         stage('Archive Tested Image') {
             steps {
-                sh(label: 'Save tested Docker image', script: '''
-                    #!/usr/bin/env bash
+                sh(label: 'Save tested Docker image', script: '''#!/usr/bin/env bash
                     set -Eeuo pipefail
 
                     echo "========== ARCHIVE TESTED IMAGE =========="
@@ -248,8 +243,7 @@ PY
     post {
         always {
             script {
-                sh(label: 'Collect logs and clean CI resources', script: '''
-                    #!/usr/bin/env bash
+                sh(label: 'Collect logs and clean CI resources', script: '''#!/usr/bin/env bash
                     set +e
 
                     mkdir -p "$CI_ARTIFACT_DIR"
