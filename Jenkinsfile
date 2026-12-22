@@ -228,23 +228,15 @@ ls -lh "$CI_ARTIFACT_DIR/shopsphere-api-ci-${BUILD_NUMBER}.tar"
 
         stage('Verify Deployment Access') {
             steps {
-                withCredentials([
-                    sshUserPrivateKey(
-                        credentialsId: 'shopsphere-app-deploy-key',
-                        keyFileVariable: 'APP_SSH_KEY',
-                        usernameVariable: 'APP_SSH_USER'
-                    )
-                ]) {
+                sshagent(credentials: ['shopsphere-app-deploy-key']) {
                     sh(label: 'Verify secure App VM access', script: '''#!/usr/bin/env bash
 set -Eeuo pipefail
 
-test "$APP_SSH_USER" = "$APP_USER"
+test "$APP_USER" = "shopsphere-deploy"
 test -r "$APP_KNOWN_HOSTS"
 
 ssh \
-    -i "$APP_SSH_KEY" \
     -o BatchMode=yes \
-    -o IdentitiesOnly=yes \
     -o StrictHostKeyChecking=yes \
     -o "UserKnownHostsFile=$APP_KNOWN_HOSTS" \
     -o ConnectTimeout=5 \
@@ -308,27 +300,19 @@ Reject or allow the approval to time out to prevent deployment.""",
                         "${env.CI_ARTIFACT_DIR}/shopsphere-api-ci-${env.BUILD_NUMBER}.tar"
                 }
 
-                withCredentials([
-                    sshUserPrivateKey(
-                        credentialsId: 'shopsphere-app-deploy-key',
-                        keyFileVariable: 'APP_SSH_KEY',
-                        usernameVariable: 'APP_SSH_USER'
-                    )
-                ]) {
+                sshagent(credentials: ['shopsphere-app-deploy-key']) {
                     sh(label: 'Transfer and deploy exact tested image', script: '''#!/usr/bin/env bash
 set -Eeuo pipefail
 
 test -s "$IMAGE_ARCHIVE"
 test -n "$TESTED_IMAGE_ID"
-test "$APP_SSH_USER" = "$APP_USER"
+test "$APP_USER" = "shopsphere-deploy"
 
 REMOTE_DIR="/home/shopsphere-deploy/releases/ci-${BUILD_NUMBER}"
 ARCHIVE_NAME="shopsphere-api-ci-${BUILD_NUMBER}.tar"
 
 SSH_OPTIONS=(
-    -i "$APP_SSH_KEY"
     -o BatchMode=yes
-    -o IdentitiesOnly=yes
     -o StrictHostKeyChecking=yes
     -o "UserKnownHostsFile=$APP_KNOWN_HOSTS"
     -o ConnectTimeout=10
